@@ -16,7 +16,8 @@ jobs:
       - name: Setup ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.2"
+          # Match the Ruby that Debian ships in the image.
+          ruby-version: "3.3"
           bundler-cache: true
 
       - name: Rubocop
@@ -29,6 +30,12 @@ jobs:
 
       - name: Tests
         run: bundle exec rake test
+
+      - name: Image builds and its mail filters are present
+        run: |
+          docker build -t mail-receiver:ci .
+          docker run --rm --entrypoint sh mail-receiver:ci -c \
+            'ruby -e "require %q(syslog); require %q(mail_receiver/ce_mail_receiver)" && postfix check && command -v opendkim opendmarc policyd-spf'
 
   # No RubyGems publish job: this is a BTS-internal fork, not published to
   # RubyGems. The upstream discourse/mail-receiver repo owns that gem
