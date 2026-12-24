@@ -10,8 +10,8 @@ else
 	/usr/local/bin/socketee /dev/log "$SOCKETEE_RELAY_SOCKET" &
 fi
 
-echo "Operating environment:" >&2
-env >&2
+# Names only: the values include API keys and the container log is shipped off the host.
+echo "Environment variables set: $(compgen -e | sort | tr '\n' ' ')" >&2
 
 ruby -rjson -e "File.write('/etc/postfix/mail-receiver-environment.json', ENV.to_hash.to_json)"
 
