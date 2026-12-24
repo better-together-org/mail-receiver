@@ -3,7 +3,9 @@ FROM debian:bookworm-slim
 ARG INCLUDE_DMARC=true
 ENV INCLUDE_DMARC=${INCLUDE_DMARC}
 
+# upgrade first: the base tag can lag behind Debian security updates
 RUN DEBIAN_FRONTEND=noninteractive apt update \
+	&& DEBIAN_FRONTEND=noninteractive apt -y upgrade \
 	&& DEBIAN_FRONTEND=noninteractive apt install -y --no-install-recommends curl perl postfix ruby socat \
     && if [ "$INCLUDE_DMARC" = "true" ]; then \
          DEBIAN_FRONTEND=noninteractive apt install -y --no-install-recommends opendmarc opendkim opendkim-tools postfix-policyd-spf-python; \
